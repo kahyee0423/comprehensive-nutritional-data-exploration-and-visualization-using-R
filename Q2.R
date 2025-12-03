@@ -7,16 +7,18 @@
 #   Extend your program with one additional feature of your own design. The extension must be developed using standard R libraries only, 
 #   not AI tools or external APIs. Thoroughly describe the design with clear and detailed information in the report.
 
-part1 <- paste(readLines("../Q2/Q2_Part_01.txt", warn = FALSE), collapse = " ")
-part2 <- paste(readLines("../Q2/Q2_Part_02.txt", warn = FALSE), collapse = " ")
-part3 <- paste(readLines("../Q2/Q2_Part_03.txt", warn = FALSE), collapse = " ")
-part4 <- paste(readLines("../Q2/Q2_Part_04.txt", warn = FALSE), collapse = " ")
-part5 <- paste(readLines("../Q2/Q2_Part_05.txt", warn = FALSE), collapse = " ")
-part6 <- paste(readLines("../Q2/Q2_Part_06.txt", warn = FALSE), collapse = " ")
-part7 <- paste(readLines("../Q2/Q2_Part_07.txt", warn = FALSE), collapse = " ")
-part8 <- paste(readLines("../Q2/Q2_Part_08.txt", warn = FALSE), collapse = " ")
-part9 <- paste(readLines("../Q2/Q2_Part_09.txt", warn = FALSE), collapse = " ")
-part10 <- paste(readLines("../Q2/Q2_Part_10.txt", warn = FALSE), collapse = " ")
+setwd("C:/Users/hp/Downloads/Q2")
+
+part1 <- paste(readLines("Q2_Part_01.txt", warn = FALSE), collapse = " ")
+part2 <- paste(readLines("Q2_Part_02.txt", warn = FALSE), collapse = " ")
+part3 <- paste(readLines("Q2_Part_03.txt", warn = FALSE), collapse = " ")
+part4 <- paste(readLines("Q2_Part_04.txt", warn = FALSE), collapse = " ")
+part5 <- paste(readLines("Q2_Part_05.txt", warn = FALSE), collapse = " ")
+part6 <- paste(readLines("Q2_Part_06.txt", warn = FALSE), collapse = " ")
+part7 <- paste(readLines("Q2_Part_07.txt", warn = FALSE), collapse = " ")
+part8 <- paste(readLines("Q2_Part_08.txt", warn = FALSE), collapse = " ")
+part9 <- paste(readLines("Q2_Part_09.txt", warn = FALSE), collapse = " ")
+part10 <- paste(readLines("Q2_Part_10.txt", warn = FALSE), collapse = " ")
 
 files <- list(
   PART1 = part1,
@@ -36,9 +38,7 @@ all_text <- paste(unlist(files), collapse = " ")
 
 # Function to count occurrences of a word
 count_word <- function(text, word) {
-  matches <- gregexpr(paste0("\\b", word, "\\b"), text, ignore.case = TRUE)
-  counts <- sum(sapply(matches, function(x) if (x[1] == -1) 0 else length(x)))
-  return(counts)
+  sum(tolower(strsplit(text, "\\W+")[[1]]) == tolower(word))
 }
 
 # Count three target words
@@ -53,5 +53,24 @@ cat("of:", of_count, "\n")
 
 # Additional features
 sentences <- unlist(strsplit(all_text, "[.!?]"))
+sentence_lengths <- lengths(strsplit(sentences, "\\W+"))
+
 num_sentences <- length(sentences)
-cat("Number of sentences using unlist and strsplit :", num_sentences)
+avg_sentence_length <- mean(sentence_lengths)
+
+words <- tolower(unlist(strsplit(all_text, "\\W+")))
+words <- words[words != ""]  
+
+num_unique_words <- length(unique(words))
+
+word_freq <- table(words)
+word_freq_sorted <- sort(word_freq, decreasing = TRUE)
+top_n <- 10
+top_words <- head(word_freq_sorted, n = top_n)
+
+# Output
+cat("Number of sentences:", num_sentences, "\n")
+cat("Average sentence length (words):", round(avg_sentence_length, 2), "\n")
+cat("Number of unique words used:", num_unique_words, "\n")
+cat("Top 10 words and their frequencies:\n")
+print(top_words)

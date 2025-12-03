@@ -12,12 +12,14 @@
 #    g. List of the students who do not register for CDS512 nor CDS521.
 #    h. Identify the student(s) who register for three courses.
 
-ccs592 <- read.table("Q1/Q1_CCS592.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
-cds501 <- read.table("Q1/Q1_CDS501.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
-cds506 <- read.table("Q1/Q1_CDS506.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
-cds512 <- read.table("Q1/Q1_CDS512.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
-cds521 <- read.table("Q1/Q1_CDS521.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
-cds523 <- read.table("Q1/Q1_CDS523.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
+setwd("C:/Users/hp/Downloads/Q1")
+
+ccs592 <- read.table("Q1_CCS592.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
+cds501 <- read.table("Q1_CDS501.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
+cds506 <- read.table("Q1_CDS506.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
+cds512 <- read.table("Q1_CDS512.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
+cds521 <- read.table("Q1_CDS521.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
+cds523 <- read.table("Q1_CDS523.txt", header = FALSE, stringsAsFactors = FALSE)[,1]
 
 courses <- list(
   CCS592 = ccs592,
@@ -62,7 +64,8 @@ getCoursesByStudent("NAME111")
 
 # d. List all the students who register for CDS512, and CDS521.
 both_512_521 <- intersect(cds512, cds521)
-cat("Students who register for both CDS512 and CDS521:\n", both_512_521)
+cat("Students who register for both CDS512 and CDS521:\n")
+print(both_512_521)
 
 # e. List all the students who register for CDS512, but not CDS521.
 only_512 <- setdiff(cds512, cds521)
@@ -84,4 +87,4 @@ print(not_512_521)
 student_course_count <- table(all_students)
 students_3_courses <- names(student_course_count[student_course_count == 3])
 cat("Students registered for exactly three courses:\n")
-print(students_3_courses)                                    
+print(students_3_courses)
