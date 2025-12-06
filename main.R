@@ -131,3 +131,65 @@ legend(
   fill = rainbow(nrow(cal_per_cat)),
   cex = 0.6
 )
+
+# 9. Generate correlation heatmap for numeric columns
+
+num_col <- data %>% select(where(is.numeric))
+
+cor_data <- round(cor(num_col, use = "pairwise.complete.obs"), 2)
+
+melted_cor <- melt(cor_data)
+
+ggplot(data = melted_cor, aes(x=Var1, y=Var2, fill=value)) + 
+  geom_tile() +
+  geom_text(aes(Var2, Var1, label = value), size = 5) +
+  scale_fill_gradient2(low = "blue", high = "red",
+                       limit = c(-1,1), name="Correlation") +
+  theme(axis.title.x = element_blank(),
+        axis.title.y = element_blank(),
+        panel.background = element_blank())
+
+# 10. Top 10 categories by average vitamin C
+
+category_avg <- data %>% group_by(category) %>%
+  summarise(avg_vitC = mean(vitamin_c, na.rm = TRUE))
+
+top10 <- category_avg %>% arrange(desc(avg_vitC)) %>%  
+  slice_head(n = 10) # pick top 10
+
+ggplot(top10, aes(x = reorder(category, avg_vitC), y = avg_vitC, fill = category)) +
+  geom_bar(stat = "identity") +
+  coord_flip() +
+  labs(title = "Top 10 Categories by Average Vitamin C",
+       x = "Category",
+       y = "Average Vitamin C") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# 11. Foods with extremely high fat content (above 95th percentile) + visualization
+
+high_fat<- data %>% filter(fat >  quantile(data$fat, probs = 0.95, na.rm = TRUE))
+
+plot_ly(high_fat,
+  x = ~fat,
+  y = ~reorder(food_name, fat),
+  type = 'bar',
+  hovertext = ~paste("Fat:", fat),
+  hoverinfo = 'text',
+  marker = list(color = 'bisque')
+) %>% layout(title = "Extremely High-Fat Foods (Above 95th Percentile)",
+             yaxis = list(title = list(text = "Food", standoff = 30)),
+             xaxis = list(title = "Fat Content"))
+
+# 12. Compare the distribution of carbs across three selected categories + violin plot
+
+selected_categories <- c("Fast Foods", "Fruit drinks", "Meat mixed dishes")
+
+subset <- data %>% filter(category %in% selected_categories)
+
+ggplot(subset, aes(x = category, y = carbs, fill = category)) +
+  geom_violin() +
+  labs(title = "Distribution of Carbs Across Selected Categories",
+       x = "Category",
+       y = "Carbohydrate Content") +
+  theme_minimal()
