@@ -4,6 +4,12 @@ library(ggplot2)
 install.packages("dplyr")
 library(dplyr)
 
+install.packages("reshape2")
+library(reshape2)
+
+install.packages("plotly")
+library(plotly)
+
 # 1. Load the dataset + structure + summary
 setwd("C:/Users/hp/Downloads")
 data <- read.csv("Food_Nutrition_Dataset.csv")
@@ -134,12 +140,16 @@ legend(
 
 # 9. Generate correlation heatmap for numeric columns
 
+# Select numeric columns
 num_col <- data %>% select(where(is.numeric))
 
+# Calculate correlation coefficients and rounded to 2 decimal places
 cor_data <- round(cor(num_col, use = "pairwise.complete.obs"), 2)
 
+# Melt the data frame
 melted_cor <- melt(cor_data)
 
+# Create correlation heatmap
 ggplot(data = melted_cor, aes(x=Var1, y=Var2, fill=value)) + 
   geom_tile() +
   geom_text(aes(Var2, Var1, label = value), size = 5) +
@@ -151,12 +161,14 @@ ggplot(data = melted_cor, aes(x=Var1, y=Var2, fill=value)) +
 
 # 10. Top 10 categories by average vitamin C
 
+# Calculate average vitamin C per category
 category_avg <- data %>% group_by(category) %>%
   summarise(avg_vitC = mean(vitamin_c, na.rm = TRUE))
 
 top10 <- category_avg %>% arrange(desc(avg_vitC)) %>%  
   slice_head(n = 10) # pick top 10
 
+# Create bar chart
 ggplot(top10, aes(x = reorder(category, avg_vitC), y = avg_vitC, fill = category)) +
   geom_bar(stat = "identity") +
   coord_flip() +
@@ -168,25 +180,31 @@ ggplot(top10, aes(x = reorder(category, avg_vitC), y = avg_vitC, fill = category
 
 # 11. Foods with extremely high fat content (above 95th percentile) + visualization
 
+# Filter the foods above the 95th percentile
 high_fat<- data %>% filter(fat >  quantile(data$fat, probs = 0.95, na.rm = TRUE))
 
+# Create bar chart
 plot_ly(high_fat,
-  x = ~fat,
-  y = ~reorder(food_name, fat),
-  type = 'bar',
-  hovertext = ~paste("Fat:", fat),
-  hoverinfo = 'text',
-  marker = list(color = 'bisque')
-) %>% layout(title = "Extremely High-Fat Foods (Above 95th Percentile)",
-             yaxis = list(title = list(text = "Food", standoff = 30)),
-             xaxis = list(title = "Fat Content"))
+        x = ~fat,
+        y = ~reorder(food_name, fat),
+        type = 'bar',
+        orientation = 'h',
+        hovertext = ~paste("Fat:", fat),
+        hoverinfo = 'text',
+        marker = list(color = 'aqua')
+        ) %>% layout(title = "Extremely High-Fat Foods (Above 95th Percentile)",
+              yaxis = list(title = list(text = "Food", standoff = 30)),
+              xaxis = list(title = "Fat Content"))
 
 # 12. Compare the distribution of carbs across three selected categories + violin plot
 
+# Select three categories
 selected_categories <- c("Fast Foods", "Fruit drinks", "Meat mixed dishes")
 
+# Filter out the selected categories
 subset <- data %>% filter(category %in% selected_categories)
 
+# Create violin plot
 ggplot(subset, aes(x = category, y = carbs, fill = category)) +
   geom_violin() +
   labs(title = "Distribution of Carbs Across Selected Categories",
