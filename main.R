@@ -74,68 +74,69 @@ category_averages <- data %>%
 
 print(category_averages)
 
-#Question 6
+# 6. Create a histogram of calories for all foods.
+
+# Create histogram with custom axis limits and manual x-axis labels
 hist(data$calories,
      main = "Histogram of Calories for All Foods",
      xlab = "Calories", 
      ylab = "Frequency",
      col = "lightblue",
      border = "black",
-     breaks = 50)
+     breaks = 50, # increase number of bins to 50
+     ylim = c(0, 50), # limit y-axis to 0–50
+     xaxt = "n" # remove default x-axis
+)
+axis(1, at = seq(0, 1500, by = 100)) # Add custom x-axis
 
-#Question 7
+# 7. Plot a boxplot of calories grouped by category.
+
+# Adjust plot margins
+par(mar = c(12, 6, 4, 2))
+# Draw boxplot grouped by category (remove default axis labels)
 boxplot(calories ~ category,
         data = data,
         main = "Boxplot of Calories by Category",
-        xlab = "Food Category",
-        ylab = "Calories",
+        xlab = NA, # remove default x-label
+        ylab = NA, # remove default y-label
         col = "lightblue",
-        cex.axis = 0.5,
-        las = 2)
+        cex.axis = 0.5, # shrink axis text
+        las = 2) # rotate x-axis labels vertically
 
-#Question 8
-plot (data$calories,data$protein,
-      col = as.factor(data$category),
-      main = "Scatter Plot of Calories vs Protein",
-      xlab = "Calories",
-      ylab = "Protein(g)",
-      pch = 16)
-legend( "center",
-  legend = levels(as.factor(data$category)),
-  col = 1:length(levels(as.factor(data$category))),
+# Add custom y-axis label closer to axis
+mtext("Calories", side = 2, line = 3)
+# Add custom x-axis label further below long labels
+mtext("Food Category", side = 1, line = 10)
+
+# 8.Create a scatter plot of calories vs protein, color-coded by category.
+
+# Extract categories and count them
+categories <- levels(as.factor(data$category))
+num_cat <- length(categories)
+# Generate unique colors for each category
+colors <- rainbow(num_cat)
+# Assign color to each point based on category
+category_colors <- colors[as.factor(data$category)]
+
+# Plot scatterplot
+plot(
+  data$calories,
+  data$protein,
+  col = category_colors,
   pch = 16,
-  cex = 0.5,
-  pt.cex = 0.5,
-  y.intersp = 0.2)
-
-#Question 13
-cal_per_cat <- aggregate(calories ~ category, data = data, sum)
-barplot(
-  cal_per_cat$calories,
-  names.arg = cal_per_cat$category,
-  col = rainbow(nrow(cal_per_cat)),
-  main = "Total Calories Contributed by Each Category",
-  xlab = "Food Category",
-  ylab = "Total Calories",
-  las = 2,
-  cex.names = 0.6
+  main = "Scatter Plot of Calories vs Protein",
+  xlab = "Calories",
+  ylab = "Protein (g)"
 )
-
-
-barplot(
-  matrix(cal_per_cat$calories, nrow = 1),
-  col = rainbow(nrow(cal_per_cat)),
-  names.arg = "",
-  main = "Stacked Calories by Category",
-  xlab = "",
-  ylab = "Total Calories"
-)
-
+# Add legend
 legend(
-  "topright",
-  legend = cal_per_cat$category,
-  fill = rainbow(nrow(cal_per_cat)),
-  cex = 0.6
+  "center",
+  legend = categories,
+  col = colors,
+  pch = 16,
+  cex = 0.55, # shrink text size
+  pt.cex = 0.6, # shrink point size
+  y.intersp = 0.20 # reduce vertical spacing
 )
 
 # 9. Generate correlation heatmap for numeric columns
@@ -211,3 +212,29 @@ ggplot(subset, aes(x = category, y = carbs, fill = category)) +
        x = "Category",
        y = "Carbohydrate Content") +
   theme_minimal()
+
+# 13.Create a stacked bar chart showing total calories contributed by each category.
+
+# Calculate total calories for each category
+cal_per_cat <- aggregate(calories ~ category, data = data, sum)
+# Convert totals into matrix for stacked barplot
+bar_values <- matrix(cal_per_cat$calories, ncol = 1)
+# Draw stacked bar chart
+barplot(
+  bar_values,
+  col = rainbow(nrow(cal_per_cat)), # one color per category
+  main = "Stacked Bar Chart of Calories by Category",
+  xlab = "",
+  ylab = "Total Calories",
+  names.arg = "",
+  axes = TRUE
+)
+# Add legend
+legend(
+  "topright",
+  legend = cal_per_cat$category,
+  fill = rainbow(nrow(cal_per_cat)),
+  cex = 0.5,
+  pt.cex = 0.5,
+  y.intersp = 0.20
+)
