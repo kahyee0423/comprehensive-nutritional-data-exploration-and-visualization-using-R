@@ -10,6 +10,9 @@ library(reshape2)
 install.packages("plotly")
 library(plotly)
 
+install.packages("tidyr")
+library(tidyr)
+
 # 1. Load the dataset + structure + summary
 setwd("C:/Users/hp/Downloads")
 data <- read.csv("Food_Nutrition_Dataset.csv")
@@ -238,3 +241,96 @@ legend(
   pt.cex = 0.5,
   y.intersp = 0.20
 )
+
+# 14. Plot a density curve for protein content across all foods
+ggplot(data, aes(x = protein)) +
+  geom_density(fill = "skyblue", alpha = 0.4) +
+  labs(
+    title = "Density Curve of Protein Content Across Foods",
+    x = "Protein (grams)",
+    y = "Density"
+  ) +
+  theme_minimal()
+
+# 15. Create a bubble chart where bubble size represents iron content, and axes are calories vs carbs.
+ggplot(data, aes(x = calories, y = carbs, size = iron)) +
+  geom_point(alpha = 0.5, color = "steelblue") +
+  scale_size_continuous(range = c(2, 12)) +   # adjust bubble size
+  labs(
+    title = "Bubble Chart of Calories vs Carbs",
+    x = "Calories",
+    y = "Carbohydrates (g)",
+    size = "Iron (mg)"
+  ) +
+  theme_minimal()
+
+# 16. Nutrient Ratio Analysis
+# a. Calculate the protein-to-calorie ratio for each food item.
+data$protein_calorie_ratio <- data$protein / data$calories
+print(data$protein_calorie_ratio)
+
+# b. Identify the top 10 foods with the highest ratio.
+top10_ratio <- data %>%
+  dplyr::arrange(desc(protein_calorie_ratio)) %>%
+  dplyr::slice(1:10)
+print(top10_ratio)
+
+# c. Visualize these top foods using a horizontal bar chart.
+ggplot(top10_ratio, aes(x = reorder(food_name, protein_calorie_ratio),
+                        y = protein_calorie_ratio)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Top 10 Foods by Protein-to-Calorie Ratio",
+    x = "Food Name",
+    y = "Protein-to-Calorie Ratio"
+  ) +
+  theme_minimal()
+
+# 17 Macronutrient Contribution
+# a. For each category, compute the percentage contribution of protein, carbs, and fat to total calories.
+# Compute macronutrient contribution by category
+macro_by_category <- data %>%
+  mutate(
+    protein_kcal = protein * 4,
+    carbs_kcal   = carbs * 4,
+    fat_kcal     = fat * 9
+  ) %>%
+  group_by(category) %>%
+  summarise(
+    total_protein_kcal = sum(protein_kcal, na.rm = TRUE),
+    total_carbs_kcal   = sum(carbs_kcal, na.rm = TRUE),
+    total_fat_kcal     = sum(fat_kcal, na.rm = TRUE),
+    total_kcal         = sum(calories, na.rm = TRUE)
+  ) %>%
+  mutate(
+    pct_protein = total_protein_kcal / total_kcal * 100,
+    pct_carbs   = total_carbs_kcal   / total_kcal * 100,
+    pct_fat     = total_fat_kcal     / total_kcal * 100
+  ) %>%
+  select(category, pct_protein, pct_carbs, pct_fat)
+
+print(macro_by_category)
+
+# b. Create a stacked bar chart showing macronutrient composition by category.
+# Convert the table compute from 17a to long format before plotting
+macro_long <- macro_by_category %>%
+  pivot_longer(cols = c(pct_protein, pct_carbs, pct_fat),
+               names_to = "macronutrient",
+               values_to = "percentage")
+
+# Plot stacked bar chart
+ggplot(macro_long, aes(x = category, y = percentage, fill = macronutrient)) +
+  geom_bar(stat = "identity") +
+  coord_flip() +  # horizontal improves readability
+  labs(
+    title = "Macronutrient Contribution to Total Calories by Category",
+    x = "Food Category",
+    y = "Percentage of Total Calories",
+    fill = "Macronutrient"
+  ) +
+  scale_fill_manual(values = c("pct_protein" = "#1f77b4",
+                               "pct_carbs"   = "#ff7f0e",
+                               "pct_fat"     = "#2ca02c"),
+                    labels = c("Protein", "Carbohydrates", "Fat")) +
+  theme_minimal()
