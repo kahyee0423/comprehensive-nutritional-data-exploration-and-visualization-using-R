@@ -82,16 +82,28 @@ print(top10_calories)
 
 # Question 5: Average calories, protein, carbs, fat per category
 
-category_averages <- data %>%
-  group_by(category) %>%
-  summarise(
-    avg_calories = mean(calories, na.rm = TRUE),
-    avg_protein  = mean(protein, na.rm = TRUE),
-    avg_carbs    = mean(carbs, na.rm = TRUE),
-    avg_fat      = mean(fat, na.rm = TRUE)
-  )
+numeric_data <- dataset[, c("calories", "protein", "carbs", "fat")]
 
-print(category_averages)
+# Find all unique categories
+categories <- unique(dataset$category)
+
+# For each category, calculate the average of each numeric column
+avg_calories <- tapply(dataset$calories, dataset$category, mean, na.rm = TRUE)
+avg_protein  <- tapply(dataset$protein, dataset$category, mean, na.rm = TRUE)
+avg_carbs    <- tapply(dataset$carbs, dataset$category, mean, na.rm = TRUE)
+avg_fat      <- tapply(dataset$fat, dataset$category, mean, na.rm = TRUE)
+
+# Combine all the averages into a single data frame
+agg_numerics <- data.frame(
+  category = names(avg_calories),
+  calories = as.numeric(avg_calories),
+  protein = as.numeric(avg_protein),
+  carbs = as.numeric(avg_carbs),
+  fat = as.numeric(avg_fat)
+)
+
+# View the result
+View(agg_numerics)
 
 # Question 6: Create a histogram of calories for all foods.
 
