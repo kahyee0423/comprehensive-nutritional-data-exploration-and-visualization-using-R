@@ -94,7 +94,7 @@ avg_carbs    <- tapply(dataset$carbs, dataset$category, mean, na.rm = TRUE)
 avg_fat      <- tapply(dataset$fat, dataset$category, mean, na.rm = TRUE)
 
 # Combine all the averages into a single data frame
-agg_numerics <- data.frame(
+avg_data <- data.frame(
   category = names(avg_calories),
   calories = as.numeric(avg_calories),
   protein = as.numeric(avg_protein),
@@ -103,7 +103,7 @@ agg_numerics <- data.frame(
 )
 
 # View the result
-View(agg_numerics)
+print(avg_data)
 
 # Question 6: Create a histogram of calories for all foods.
 
