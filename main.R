@@ -193,40 +193,51 @@ ggplot(data = melted_cor, aes(x=Var1, y=Var2, fill=value)) +
 
 # Question 10: Top 10 categories by average vitamin C
 
-# Calculate average vitamin C per category
-category_avg <- data %>% group_by(category) %>%
-  summarise(avg_vitC = mean(vitamin_c, na.rm = TRUE))
+# Calculate average vitamin C per category (ignore NAs)
+avg_vitC <- tapply(data$vitamin_c, data$category, mean, na.rm = TRUE)
 
-top10 <- category_avg %>% arrange(desc(avg_vitC)) %>%  
-  slice_head(n = 10) # pick top 10
+# Convert to data frame
+category_avg <- data.frame(
+  category = names(avg_vitC),
+  avg_vitC = as.numeric(avg_vitC)
+)
 
-# Create bar chart
-ggplot(top10, aes(x = reorder(category, avg_vitC), y = avg_vitC, fill = category)) +
-  geom_bar(stat = "identity") +
-  coord_flip() +
-  labs(title = "Top 10 Categories by Average Vitamin C",
-       x = "Category",
-       y = "Average Vitamin C") +
-  theme_minimal() +
-  theme(legend.position = "none")
+# Order by descending average vitamin C and select top 10
+top10 <- category_avg[order(category_avg$avg_vitC, decreasing = TRUE), ][1:10, ]
 
+# Plot horizontal bar chart
+barplot(
+  top10$avg_vitC,
+  names.arg = top10$category,
+  horiz = TRUE,
+  col = rainbow(10),
+  las = 1,              # horizontal axis labels
+  main = "Top 10 Categories by Average Vitamin C",
+  xlab = "Average Vitamin C",
+  cex.names = 0.8       # adjust font size for category names
+)
+  
 # Question 11: Foods with extremely high fat content (above 95th percentile) + visualization
 
-# Filter the foods above the 95th percentile
-high_fat<- data %>% filter(fat >  quantile(data$fat, probs = 0.95, na.rm = TRUE))
+fat_95 <- quantile(data$fat, probs = 0.95, na.rm = TRUE)
 
-# Create bar chart
-plot_ly(high_fat,
-        x = ~fat,
-        y = ~reorder(food_name, fat),
-        type = 'bar',
-        orientation = 'h',
-        hovertext = ~paste("Fat:", fat),
-        hoverinfo = 'text',
-        marker = list(color = 'aqua')
-        ) %>% layout(title = "Extremely High-Fat Foods (Above 95th Percentile)",
-              yaxis = list(title = list(text = "Food", standoff = 30)),
-              xaxis = list(title = "Fat Content"))
+# Filter rows where fat is above 95th percentile
+high_fat <- data[data$fat > fat_95, ]
+
+# Sort by fat descending for better bar order
+high_fat <- high_fat[order(high_fat$fat, decreasing = TRUE), ]
+
+# Create horizontal bar plot
+barplot(
+  high_fat$fat,
+  names.arg = high_fat$food_name,
+  horiz = TRUE,
+  col = "aqua",
+  las = 1,                  # horizontal axis labels
+  main = "Extremely High-Fat Foods (Above 95th Percentile)",
+  xlab = "Fat Content",
+  cex.names = 0.7           # smaller font for food name
+)
 
 # Question 12: Compare the distribution of carbs across three selected categories + violin plot
 
