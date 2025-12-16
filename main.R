@@ -285,6 +285,7 @@ ggplot(data, aes(x = calories, y = carbs, size = iron)) +
 # Question 16: Nutrient Ratio Analysis
 
 # Question 16 a: Calculate the protein-to-calorie ratio for each food item.
+
 data$protein_calorie_ratio <- data$protein / data$calories
 print(data$protein_calorie_ratio)
 
