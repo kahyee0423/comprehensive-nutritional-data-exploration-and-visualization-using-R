@@ -14,6 +14,7 @@ install.packages("tidyr")
 library(tidyr)
 
 # Question 1: Load the dataset + structure + summary
+
 setwd("C:/Users/hp/Downloads")
 data <- read.csv("Food_Nutrition_Dataset.csv")
 
@@ -49,6 +50,7 @@ data_clean <- na.omit(data)
 colSums(is.na(data_clean))
 
 # Question 3: Count unique food categories + bar chart
+
 num_unique_categories <- length(unique(data_clean$category))
 print(paste("Number of unique food categories:", num_unique_categories))
 
@@ -257,6 +259,7 @@ legend(
 )
 
 # Question 14:  Plot a density curve for protein content across all foods
+
 ggplot(data, aes(x = protein)) +
   geom_density(fill = "skyblue", alpha = 0.4) +
   labs(
@@ -267,6 +270,7 @@ ggplot(data, aes(x = protein)) +
   theme_minimal()
 
 # Question 15: Create a bubble chart where bubble size represents iron content, and axes are calories vs carbs.
+
 ggplot(data, aes(x = calories, y = carbs, size = iron)) +
   geom_point(alpha = 0.5, color = "steelblue") +
   scale_size_continuous(range = c(2, 12)) +   # adjust bubble size
@@ -279,17 +283,20 @@ ggplot(data, aes(x = calories, y = carbs, size = iron)) +
   theme_minimal()
 
 # Question 16: Nutrient Ratio Analysis
+
 # Question 16 a: Calculate the protein-to-calorie ratio for each food item.
 data$protein_calorie_ratio <- data$protein / data$calories
 print(data$protein_calorie_ratio)
 
 # Question 16 b: Identify the top 10 foods with the highest ratio.
+
 top10_ratio <- data %>%
   dplyr::arrange(desc(protein_calorie_ratio)) %>%
   dplyr::slice(1:10)
 print(top10_ratio)
 
 # Question 16 c: Visualize these top foods using a horizontal bar chart.
+
 ggplot(top10_ratio, aes(x = reorder(food_name, protein_calorie_ratio),
                         y = protein_calorie_ratio)) +
   geom_col(fill = "steelblue") +
@@ -302,7 +309,9 @@ ggplot(top10_ratio, aes(x = reorder(food_name, protein_calorie_ratio),
   theme_minimal()
 
 # Question 17: Macronutrient Contribution
+
 # Question 17 a: For each category, compute the percentage contribution of protein, carbs, and fat to total calories.
+
 # Compute macronutrient contribution by category
 macro_by_category <- data %>%
   mutate(
@@ -327,6 +336,7 @@ macro_by_category <- data %>%
 print(macro_by_category)
 
 # Question 17 b: Create a stacked bar chart showing macronutrient composition by category.
+
 # Convert the table compute from 17a to long format before plotting
 macro_long <- macro_by_category %>%
   pivot_longer(cols = c(pct_protein, pct_carbs, pct_fat),
