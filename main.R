@@ -51,29 +51,34 @@ colSums(is.na(data_clean))
 
 # Question 3: Count unique food categories + bar chart
 
+# Count unique food categories
 num_unique_categories <- length(unique(data_clean$category))
 print(paste("Number of unique food categories:", num_unique_categories))
 
+# Count foods per category
 category_counts <- table(data_clean$category)
 
-# Convert to dataframe (now it will have 2 columns)
+# Convert to dataframe
 category_df <- as.data.frame(category_counts)
 colnames(category_df) <- c("Category", "Count")
 
-# Bar chart
+# Prepare vectors for barplot
 sales <- category_df$Count
 states <- category_df$Category
 
-barplot(
-  sales,
-  names.arg = states,
-  horiz = TRUE,                # horizontal bars
-  xlab = "Count",      # x-axis label
-  main = "Number of Foods per Category",  # main title
-  las = 1,                    # label style for y-axis labels (horizontal)
-  cex.names = 0.8,            # smaller label text size
-  col = rainbow(length(sales)) # colorful bars
-)
+ggplot(category_df, aes(x = Category, y = Count)) +
+  geom_bar(stat = "identity", fill = "steelblue") +
+  coord_flip() +
+  labs(
+    title = "Frequency of Foods per Category",
+    x = "Food Category",
+    y = "Count"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.y = element_text(size = 8),
+    plot.title = element_text(hjust = 0.5)
+  )
 
 # Question 4: Top 10 foods with the highest calories
 
