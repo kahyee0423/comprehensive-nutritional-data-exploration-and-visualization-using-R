@@ -82,7 +82,7 @@ ggplot(category_df, aes(x = Category, y = Count)) +
 
 # Question 4: Top 10 foods with the highest calories
 
-top10_calories <- data_clean[order(-data_clean$calories), ][1:10, ]
+top10_calories <- data_clean[order(data_clean$calories, decreasing = TRUE)[1:10], ]
 print(top10_calories)
 
 # Question 5: Average calories, protein, carbs, fat per category
