@@ -77,21 +77,21 @@ barplot(
 
 # Question 4: Top 10 foods with the highest calories
 
-top10_calories <- data[order(-data_clean$calories), ][1:10, ]
+top10_calories <- data_clean[order(-data_clean$calories), ][1:10, ]
 print(top10_calories)
 
 # Question 5: Average calories, protein, carbs, fat per category
 
-numeric_data <- dataset[, c("calories", "protein", "carbs", "fat")]
+numeric_data <- data_clean[, c("calories", "protein", "carbs", "fat")]
 
 # Find all unique categories
-categories <- unique(dataset$category)
+categories <- unique(data_clean$category)
 
 # For each category, calculate the average of each numeric column
-avg_calories <- tapply(dataset$calories, dataset$category, mean, na.rm = TRUE)
-avg_protein  <- tapply(dataset$protein, dataset$category, mean, na.rm = TRUE)
-avg_carbs    <- tapply(dataset$carbs, dataset$category, mean, na.rm = TRUE)
-avg_fat      <- tapply(dataset$fat, dataset$category, mean, na.rm = TRUE)
+avg_calories <- tapply(data_clean$calories, data_clean$category, mean, na.rm = TRUE)
+avg_protein  <- tapply(data_clean$protein, data_clean$category, mean, na.rm = TRUE)
+avg_carbs    <- tapply(data_clean$carbs, data_clean$category, mean, na.rm = TRUE)
+avg_fat      <- tapply(data_clean$fat, data_clean$category, mean, na.rm = TRUE)
 
 # Combine all the averages into a single data frame
 avg_data <- data.frame(
@@ -108,7 +108,7 @@ print(avg_data)
 # Question 6: Create a histogram of calories for all foods.
 
 # Create histogram with custom axis limits and manual x-axis labels
-hist(data$calories,
+hist(data_clean$calories,
      main = "Histogram of Calories for All Foods",
      xlab = "Calories", 
      ylab = "Frequency",
@@ -122,8 +122,6 @@ axis(1, at = seq(0, 1500, by = 100)) # Add custom x-axis
 
 # Question 7: Plot a boxplot of calories grouped by category.
 
-# Adjust plot margins
-par(mar = c(12, 6, 4, 2))
 # Draw boxplot grouped by category (remove default axis labels)
 boxplot(calories ~ category,
         data = data,
@@ -141,7 +139,6 @@ mtext("Food Category", side = 1, line = 10)
 
 # Question 8: Create a scatter plot of calories vs protein, color-coded by category.
 
-# Extract categories and count them
 categories <- levels(as.factor(data$category))
 num_cat <- length(categories)
 # Generate unique colors for each category
@@ -173,28 +170,38 @@ legend(
 # Question 9: Generate correlation heatmap for numeric columns
 
 # Select numeric columns
-num_col <- data %>% select(where(is.numeric))
+num_col <- data_clean[sapply(data_clean, is.numeric)]
 
-# Calculate correlation coefficients and rounded to 2 decimal places
+# Calculate correlation matrix (pairwise complete observations)
 cor_data <- round(cor(num_col, use = "pairwise.complete.obs"), 2)
 
-# Melt the data frame
-melted_cor <- melt(cor_data)
+# Define colors for correlation values
+col_palette <- colorRampPalette(c("purple", "white", "red"))(20)
 
-# Create correlation heatmap
-ggplot(data = melted_cor, aes(x=Var1, y=Var2, fill=value)) + 
-  geom_tile() +
-  geom_text(aes(Var2, Var1, label = value), size = 5) +
-  scale_fill_gradient2(low = "blue", high = "red",
-                       limit = c(-1,1), name="Correlation") +
-  theme(axis.title.x = element_blank(),
-        axis.title.y = element_blank(),
-        panel.background = element_blank())
+# Plot the heatmap
+image(
+  1:ncol(cor_data), 1:ncol(cor_data), cor_data,
+  col = col_palette,
+  axes = FALSE,
+  xlab = "", ylab = "",
+  main = "Correlation Heatmap"
+)
+
+# Add axis labels
+axis(1, at = 1:ncol(cor_data), labels = colnames(cor_data), las = 2, cex.axis=0.7)
+axis(2, at = 1:ncol(cor_data), labels = colnames(cor_data), las = 2, cex.axis=0.7)
+
+# Add correlation coefficients on tiles
+for (i in 1:ncol(cor_data)) {
+  for (j in 1:ncol(cor_data)) {
+    text(i, j, cor_data[j, i], cex = 0.8)
+  }
+}
 
 # Question 10: Top 10 categories by average vitamin C
 
-# Calculate average vitamin C per category (ignore NAs)
-avg_vitC <- tapply(data$vitamin_c, data$category, mean, na.rm = TRUE)
+# Calculate average vitamin C per category 
+avg_vitC <- tapply(data_clean$vitamin_c, data_clean$category, mean, na.rm = TRUE)
 
 # Convert to data frame
 category_avg <- data.frame(
@@ -204,6 +211,7 @@ category_avg <- data.frame(
 
 # Order by descending average vitamin C and select top 10
 top10 <- category_avg[order(category_avg$avg_vitC, decreasing = TRUE), ][1:10, ]
+par(mar = c(5, 12, 4, 2)) 
 
 # Plot horizontal bar chart
 barplot(
@@ -214,29 +222,30 @@ barplot(
   las = 1,              # horizontal axis labels
   main = "Top 10 Categories by Average Vitamin C",
   xlab = "Average Vitamin C",
-  cex.names = 0.8       # adjust font size for category names
+  cex.names = 0.45       # adjust font size for category names
 )
-  
+
 # Question 11: Foods with extremely high fat content (above 95th percentile) + visualization
 
-fat_95 <- quantile(data$fat, probs = 0.95, na.rm = TRUE)
+fat_95 <- quantile(data_clean$fat, probs = 0.95, na.rm = TRUE)
 
 # Filter rows where fat is above 95th percentile
-high_fat <- data[data$fat > fat_95, ]
+high_fat <- data_clean[data_clean$fat > fat_95, ]
 
 # Sort by fat descending for better bar order
 high_fat <- high_fat[order(high_fat$fat, decreasing = TRUE), ]
 
+par(mar = c(5, 10, 4, 2))
 # Create horizontal bar plot
 barplot(
   high_fat$fat,
   names.arg = high_fat$food_name,
   horiz = TRUE,
-  col = "aqua",
+  col = "blue",
   las = 1,                  # horizontal axis labels
   main = "Extremely High-Fat Foods (Above 95th Percentile)",
   xlab = "Fat Content",
-  cex.names = 0.7           # smaller font for food name
+  cex.names = 0.55         # smaller font for food name
 )
 
 # Question 12: Compare the distribution of carbs across three selected categories + violin plot
@@ -245,7 +254,7 @@ barplot(
 selected_categories <- c("Fast Foods", "Fruit drinks", "Meat mixed dishes")
 
 # Filter out the selected categories
-subset <- data %>% filter(category %in% selected_categories)
+subset <- data_clean %>% filter(category %in% selected_categories)
 
 # Create violin plot
 ggplot(subset, aes(x = category, y = carbs, fill = category)) +
@@ -258,7 +267,7 @@ ggplot(subset, aes(x = category, y = carbs, fill = category)) +
 # Question 13: Create a stacked bar chart showing total calories contributed by each category.
 
 # Calculate total calories for each category
-cal_per_cat <- aggregate(calories ~ category, data = data, sum)
+cal_per_cat <- aggregate(calories ~ category, data = data_clean, sum)
 # Convert totals into matrix for stacked barplot
 bar_values <- matrix(cal_per_cat$calories, ncol = 1)
 # Draw stacked bar chart
@@ -283,7 +292,7 @@ legend(
 
 # Question 14:  Plot a density curve for protein content across all foods
 
-ggplot(data, aes(x = protein)) +
+ggplot(data_clean, aes(x = protein)) +
   geom_density(fill = "skyblue", alpha = 0.4) +
   labs(
     title = "Density Curve of Protein Content Across Foods",
@@ -294,7 +303,7 @@ ggplot(data, aes(x = protein)) +
 
 # Question 15: Create a bubble chart where bubble size represents iron content, and axes are calories vs carbs.
 
-ggplot(data, aes(x = calories, y = carbs, size = iron)) +
+ggplot(data_clean, aes(x = calories, y = carbs, size = iron)) +
   geom_point(alpha = 0.5, color = "steelblue") +
   scale_size_continuous(range = c(2, 12)) +   # adjust bubble size
   labs(
@@ -309,15 +318,20 @@ ggplot(data, aes(x = calories, y = carbs, size = iron)) +
 
 # Question 16 a: Calculate the protein-to-calorie ratio for each food item.
 
-data$protein_calorie_ratio <- data$protein / data$calories
-print(data$protein_calorie_ratio)
+data_clean$protein_calorie_ratio <- data_clean$protein / data_clean$calories
+print(data_clean$protein_calorie_ratio)
 
 # Question 16 b: Identify the top 10 foods with the highest ratio.
 
-top10_ratio <- data %>%
-  dplyr::arrange(desc(protein_calorie_ratio)) %>%
-  dplyr::slice(1:10)
+# Order data by protein_calorie_ratio descending
+data_ordered <- data_clean[order(data_clean$protein_calorie_ratio, decreasing = TRUE), ]
+
+# Select the top 10 rows
+top10_ratio <- data_ordered[1:10, ]
+
+# Print the result
 print(top10_ratio)
+
 
 # Question 16 c: Visualize these top foods using a horizontal bar chart.
 
@@ -337,7 +351,7 @@ ggplot(top10_ratio, aes(x = reorder(food_name, protein_calorie_ratio),
 # Question 17 a: For each category, compute the percentage contribution of protein, carbs, and fat to total calories.
 
 # Compute macronutrient contribution by category
-macro_by_category <- data %>%
+macro_by_category <- data_clean %>%
   mutate(
     protein_kcal = protein * 4,
     carbs_kcal   = carbs * 4,
