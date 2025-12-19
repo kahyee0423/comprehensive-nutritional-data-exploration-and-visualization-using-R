@@ -394,5 +394,5 @@ ggplot(macro_long, aes(x = category, y = percentage, fill = macronutrient)) +
   scale_fill_manual(values = c("pct_protein" = "#1f77b4",
                                "pct_carbs"   = "#ff7f0e",
                                "pct_fat"     = "#2ca02c"),
-                    labels = c("Protein", "Carbohydrates", "Fat")) +
+                    labels = c("Carbohydrates", "Protein", "Fat")) +
   theme_minimal()
