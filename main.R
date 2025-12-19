@@ -255,19 +255,28 @@ barplot(
 
 # Question 12: Compare the distribution of carbs across three selected categories + violin plot
 
-# Select three categories
 selected_categories <- c("Fast Foods", "Fruit drinks", "Meat mixed dishes")
 
-# Filter out the selected categories
-subset <- data_clean %>% filter(category %in% selected_categories)
+# Filter data and remove missing carb values
+subset <- data_clean %>%
+  filter(category %in% selected_categories) %>%
+  filter(!is.na(carbs))
 
-# Create violin plot
+# Violin plot with median and quartiles
 ggplot(subset, aes(x = category, y = carbs, fill = category)) +
-  geom_violin() +
-  labs(title = "Distribution of Carbs Across Selected Categories",
-       x = "Category",
-       y = "Carbohydrate Content") +
-  theme_minimal()
+  geom_violin(trim = FALSE, alpha = 0.7) +
+  geom_boxplot(width = 0.12, fill = "white", outlier.shape = NA) +
+  labs(
+    title = "Distribution of Carbohydrate Content Across Selected Food Categories",
+    x = "Food Category",
+    y = "Carbohydrates (g)"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(hjust = 0.5),
+    axis.text.x = element_text(size = 10)
+  )
 
 # Question 13: Create a stacked bar chart showing total calories contributed by each category.
 
