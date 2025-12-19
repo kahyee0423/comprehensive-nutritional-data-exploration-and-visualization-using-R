@@ -151,10 +151,10 @@ colors <- rainbow(num_cat)
 # Assign color to each point based on category
 category_colors <- colors[as.factor(data$category)]
 
-# Plot scatterplot
+#Plot scatter plot
 plot(
-  data$calories,
-  data$protein,
+  data_clean$calories,
+  data_clean$protein,
   col = category_colors,
   pch = 16,
   main = "Scatter Plot of Calories vs Protein",
