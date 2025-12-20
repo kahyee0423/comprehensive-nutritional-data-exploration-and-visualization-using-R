@@ -376,7 +376,7 @@ macro_by_category <- data_clean %>%
     total_protein_kcal = sum(protein_kcal, na.rm = TRUE),
     total_carbs_kcal   = sum(carbs_kcal, na.rm = TRUE),
     total_fat_kcal     = sum(fat_kcal, na.rm = TRUE),
-    total_kcal         = sum(calories, na.rm = TRUE)
+    total_kcal         = sum(protein_kcal + carbs_kcal + fat_kcal, na.rm = TRUE)
   ) %>%
   mutate(
     pct_protein = total_protein_kcal / total_kcal * 100,
@@ -395,18 +395,21 @@ macro_long <- macro_by_category %>%
                names_to = "macronutrient",
                values_to = "percentage")
 
+# Change order to make graph easier to read
+macro_long$macronutrient <- factor(
+  macro_long$macronutrient,
+  levels = c("pct_protein", "pct_carbs", "pct_fat"),
+  labels = c("Protein", "Carbohydrates", "Fat")
+)
+
 # Plot stacked bar chart
 ggplot(macro_long, aes(x = category, y = percentage, fill = macronutrient)) +
   geom_bar(stat = "identity") +
-  coord_flip() +  # horizontal improves readability
+  coord_flip() +  # Horizontal improves readability
+  scale_x_discrete(limits = rev) + # Arrange food category alphabetically
   labs(
     title = "Macronutrient Contribution to Total Calories by Category",
     x = "Food Category",
     y = "Percentage of Total Calories",
     fill = "Macronutrient"
-  ) +
-  scale_fill_manual(values = c("pct_protein" = "#1f77b4",
-                               "pct_carbs"   = "#ff7f0e",
-                               "pct_fat"     = "#2ca02c"),
-                    labels = c("Carbohydrates", "Protein", "Fat")) +
-  theme_minimal()
+  ) + theme_minimal()
