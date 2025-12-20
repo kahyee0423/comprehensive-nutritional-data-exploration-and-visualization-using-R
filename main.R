@@ -332,7 +332,7 @@ ggplot(data_clean, aes(x = calories, y = carbs, size = iron)) +
 
 # Question 16 a: Calculate the protein-to-calorie ratio for each food item.
 
-data_clean$protein_calorie_ratio <- data_clean$protein / data_clean$calories
+data_clean$protein_calorie_ratio <- data_clean$protein*4 / data_clean$calories
 print(data_clean$protein_calorie_ratio)
 
 # Question 16 b: Identify the top 10 foods with the highest ratio.
