@@ -126,7 +126,7 @@ hist(data_clean$calories,
 axis(1, at = seq(0, 1500, by = 100)) # Add custom x-axis
 
 # Question 7: Plot a boxplot of calories grouped by category.
-
+par(mar = c(15, 5, 4, 6))  
 # Draw boxplot grouped by category (remove default axis labels)
 boxplot(calories ~ category,
         data = data,
@@ -280,29 +280,45 @@ ggplot(subset, aes(x = category, y = carbs, fill = category)) +
 
 # Question 13: Create a stacked bar chart showing total calories contributed by each category.
 
-# Calculate total calories for each category
-cal_per_cat <- aggregate(calories ~ category, data = data_clean, sum)
-# Convert totals into matrix for stacked barplot
-bar_values <- matrix(cal_per_cat$calories, ncol = 1)
-# Draw stacked bar chart
-barplot(
-  bar_values,
-  col = rainbow(nrow(cal_per_cat)), # one color per category
-  main = "Stacked Bar Chart of Calories by Category",
-  xlab = "",
-  ylab = "Total Calories",
-  names.arg = "",
-  axes = TRUE
+macro_calories <- data_clean %>%
+  mutate(
+    cal_protein = protein * 4,
+    cal_carbs   = carbs * 4,
+    cal_fat     = fat * 9
+  )
+macro_by_category <- macro_calories %>%
+  group_by(category) %>%
+  summarise(
+    Protein = sum(cal_protein, na.rm = TRUE),
+    Carbohydrates = sum(cal_carbs, na.rm = TRUE),
+    Fat = sum(cal_fat, na.rm = TRUE)
+  )
+macro_long <- macro_by_category %>%
+  pivot_longer(
+    cols = c(Protein, Carbohydrates, Fat),
+    names_to = "macronutrient",
+    values_to = "calories"
+  )
+macro_long$category <- factor(
+  macro_long$category,
+  levels = macro_by_category$category[
+    order(rowSums(macro_by_category[, -1]))
+  ]
 )
-# Add legend
-legend(
-  "topright",
-  legend = cal_per_cat$category,
-  fill = rainbow(nrow(cal_per_cat)),
-  cex = 0.5,
-  pt.cex = 0.5,
-  y.intersp = 0.20
-)
+ggplot(macro_long, aes(
+  x = category,
+  y = calories,
+  fill = macronutrient
+)) +
+  geom_bar(stat = "identity") +
+  coord_flip() +
+  labs(
+    title = "Total Calories by Food Category and Macronutrient",
+    x = "Food Category",
+    y = "Total Calories",
+    fill = "Macronutrient"
+  ) +
+  theme_minimal()
 
 # Question 14:  Plot a density curve for protein content across all foods
 
